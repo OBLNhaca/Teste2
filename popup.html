@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGEUP Notificador</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 450px;
+      min-height: 600px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #000000;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      background: #D4AF37;
+      height: 8px;
+      width: 100%;
+    }
+
+    .container {
+      padding: 24px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 2px solid #D4AF37;
+    }
+
+    .logo-container {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      background: #1a1a1a;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      border: 2px solid #D4AF37;
+    }
+
+    .logo-container .material-icons {
+      font-size: 36px;
+      color: #D4AF37;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+      color: #D4AF37;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: #cccccc;
+      font-weight: 400;
+    }
+
+    .status-card {
+      background: #1a1a1a;
+      border: 2px solid #D4AF37;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .status-card:hover {
+      background: #222222;
+    }
+
+    .status-icon-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      background: #D4AF37;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .status-icon-wrapper .material-icons {
+      font-size: 28px;
+      color: #000000;
+    }
+
+    .status-text {
+      flex: 1;
+    }
+
+    .status-text strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      letter-spacing: -0.2px;
+      color: #ffffff;
+    }
+
+    .status-text small {
+      font-size: 13px;
+      color: #999999;
+      font-weight: 400;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: #1a1a1a;
+      padding: 6px;
+      border-radius: 12px;
+      border: 2px solid #333333;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px 8px;
+      border: none;
+      background: transparent;
+      color: #999999;
+      cursor: pointer;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      letter-spacing: -0.2px;
+    }
+
+    .tab .material-icons {
+      font-size: 18px;
+    }
+
+    .tab.active {
+      background: #D4AF37;
+      color: #000000;
+    }
+
+    .tab:hover:not(.active) {
+      background: #2a2a2a;
+      color: #ffffff;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .config-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #D4AF37;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: -0.2px;
+    }
+
+    .form-group label .material-icons {
+      font-size: 18px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #333333;
+      border-radius: 10px;
+      background: #1a1a1a;
+      color: #ffffff;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+
+    .form-group input::placeholder {
+      color: #666666;
+      font-weight: 400;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #D4AF37;
+      background: #222222;
+    }
+
+    .form-group select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23D4AF37' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 40px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: #1a1a1a;
+      border-radius: 10px;
+      border: 2px solid #333333;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .checkbox-group:hover {
+      background: #222222;
+      border-color: #D4AF37;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      accent-color: #D4AF37;
+    }
+
+    .checkbox-group label {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #ffffff;
+      flex: 1;
+    }
+
+    .btn {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: -0.2px;
+    }
+
+    .btn .material-icons {
+      font-size: 20px;
+    }
+
+    .btn-primary {
+      background: #D4AF37;
+      color: #000000;
+    }
+
+    .btn-primary:hover {
+      background: #E5C047;
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .notas-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .nota-card {
+      background: #1a1a1a;
+      border: 2px solid #333333;
+      border-radius: 12px;
+      padding: 18px;
+      transition: all 0.2s ease;
+    }
+
+    .nota-card:hover {
+      background: #222222;
+      border-color: #D4AF37;
+      transform: translateX(4px);
+    }
+
+    .nota-card h3 {
+      font-size: 15px;
+      margin-bottom: 14px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #D4AF37;
+    }
+
+    .nota-card h3 .material-icons {
+      font-size: 20px;
+    }
+
+    .nota-details {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .nota-detail {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #0d0d0d;
+      border-radius: 8px;
+      border: 1px solid #2a2a2a;
+      transition: all 0.2s;
+    }
+
+    .nota-detail:hover {
+      background: #1a1a1a;
+      border-color: #333333;
+    }
+
+    .nota-detail span:first-child {
+      color: #999999;
+      font-weight: 500;
+    }
+
+    .nota-detail span:last-child {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .classificacao {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 8px;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 2px solid;
+    }
+
+    .classificacao .material-icons {
+      font-size: 20px;
+    }
+
+    .classificacao.dispensado {
+      background: #0f4c29;
+      color: #5fdc9e;
+      border-color: #5fdc9e;
+    }
+
+    .classificacao.admitido {
+      background: #0d3a5c;
+      color: #4db8ff;
+      border-color: #4db8ff;
+    }
+
+    .classificacao.excluido {
+      background: #5c0d0d;
+      color: #ff6b6b;
+      border-color: #ff6b6b;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+    }
+
+    .empty-state-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 80px;
+      height: 80px;
+      background: #1a1a1a;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      border: 2px solid #333333;
+    }
+
+    .empty-state-icon .material-icons {
+      font-size: 42px;
+      color: #666666;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #999999;
+      font-weight: 400;
+    }
+
+    .historico-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .historico-item {
+      background: #1a1a1a;
+      border: 2px solid #333333;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+
+    .historico-item:hover {
+      background: #222222;
+      border-color: #D4AF37;
+      transform: translateX(4px);
+    }
+
+    .historico-item .time {
+      color: #999999;
+      font-size: 11px;
+      margin-bottom: 6px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .historico-item .time .material-icons {
+      font-size: 14px;
+    }
+
+    .historico-item .message {
+      font-weight: 500;
+      line-height: 1.4;
+      color: #ffffff;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #1a1a1a;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #D4AF37;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #E5C047;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 24px;
+      font-size: 14px;
+      color: #999999;
+    }
+
+    .spinner {
+      border: 3px solid #333333;
+      border-top: 3px solid #D4AF37;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar"></div>
+  
+  <div class="container">
+    <div class="header">
+      <div class="logo-container">
+        <span class="material-icons">school</span>
+      </div>
+      <h1>SIGEUP Monitor</h1>
+      <p>Acompanhe suas notas automaticamente</p>
+    </div>
+
+    <div class="status-card" id="statusBar">
+      <div class="status-icon-wrapper">
+        <span class="material-icons">pause_circle</span>
+      </div>
+      <div class="status-text">
+        <strong>Aguardando configuração</strong>
+        <small>Configure suas credenciais</small>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="notas">
+        <span class="material-icons">grade</span>
+        <span>Notas</span>
+      </button>
+      <button class="tab" data-tab="historico">
+        <span class="material-icons">history</span>
+        <span>Histórico</span>
+      </button>
+      <button class="tab" data-tab="config">
+        <span class="material-icons">settings</span>
+        <span>Config</span>
+      </button>
+    </div>
+
+    <div id="notas" class="tab-content active">
+      <div class="notas-list" id="notasList">
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <span class="material-icons">assignment</span>
+          </div>
+          <p>Nenhuma nota disponível.<br>Configure suas credenciais e clique em verificar.</p>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btnVerificar" style="margin-top: 18px;">
+        <span class="material-icons">refresh</span>
+        <span>Verificar Agora</span>
+      </button>
+    </div>
+
+    <div id="historico" class="tab-content">
+      <div class="historico-list" id="historicoList">
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <span class="material-icons">event_note</span>
+          </div>
+          <p>Nenhuma alteração registrada ainda.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="config" class="tab-content">
+      <form class="config-form" id="configForm">
+        <div class="form-group">
+          <label>
+            <span class="material-icons">person</span>
+            <span>Usuário</span>
+          </label>
+          <input type="text" id="usuario" placeholder="01.2041.2022" required>
+        </div>
+        
+        <div class="form-group">
+          <label>
+            <span class="material-icons">lock</span>
+            <span>Senha</span>
+          </label>
+          <input type="password" id="senha" placeholder="Sua senha" required>
+        </div>
+        
+        <div class="form-group">
+          <label>
+            <span class="material-icons">calendar_today</span>
+            <span>Ano Letivo</span>
+          </label>
+          <select id="anoLectivo">
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+          </select>
+        </div>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="autoCheck" checked>
+          <label for="autoCheck">Verificar automaticamente (a cada 30 min)</label>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">
+          <span class="material-icons">save</span>
+          <span>Salvar Configurações</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
